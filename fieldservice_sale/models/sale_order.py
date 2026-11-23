@@ -1,6 +1,8 @@
 # Copyright (C) 2019 Brian McMaster
 # Copyright (C) 2019 Open Source Integrators
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -188,7 +190,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         msg_fsm_links = ""
         for fsm_order in fsm_orders:
-            fsm_order.message_mail_with_source(
+            fsm_order.message_post_with_source(
                 "mail.message_origin_link",
                 render_values={"self": fsm_order, "origin": self},
                 subtype_id=self.env.ref("mail.mt_note").id,
@@ -199,7 +201,7 @@ class SaleOrder(models.Model):
                 f"{fsm_order.name}</a>,"
             )
         so_msg_body = _("Field Service Order(s) Created: %s", msg_fsm_links)
-        self.message_post(body=so_msg_body[:-1])
+        self.message_post(body=Markup(so_msg_body[:-1]))
 
     def _action_confirm(self):
         """On SO confirmation, some lines generate field service orders."""
